@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Психологические тесты & Шкалы (Пациент)</title>
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            color-scheme: dark;
+            --bg-primary: #000000;
+            --bg-secondary: #111111;
+            --bg-card: rgba(255, 255, 255, 0.035);
+            --bg-card-hover: rgba(255, 255, 255, 0.05);
+            --bg-input: rgba(255, 255, 255, 0.05);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --text-tertiary: rgba(255, 255, 255, 0.5);
+            --text-muted: rgba(255, 255, 255, 0.3);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --border-color-strong: rgba(255, 255, 255, 0.2);
+            --accent-green: #34C759;
+            --accent-blue: #007AFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        [x-cloak] { display: none !important; }
+
+        .app-container {
+            max-width: 480px;
+            width: 100%;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background: var(--bg-primary);
+        }
+
+        .app-header {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-title { font-size: 17px; font-weight: 700; }
+        .header-subtitle { font-size: 11px; color: var(--text-secondary); }
+
+        .icon-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .icon-btn:hover { background: var(--bg-card-hover); }
+
+        .content-area {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        .dashboard-hero {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 28px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .dashboard-hero h2 { font-size: 22px; font-weight: 700; line-height: 1.2; }
+        .dashboard-hero p { font-size: 14px; color: var(--text-secondary); line-height: 1.4; }
+
+        .btn-primary {
+            background: var(--text-primary);
+            color: var(--bg-primary);
+            font-size: 16px;
+            font-weight: 700;
+            height: 56px;
+            border-radius: 18px;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255,255,255,0.15);
+            transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .btn-primary:active { transform: scale(0.97); }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 15px;
+            font-weight: 600;
+            height: 50px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-secondary:hover { background: var(--bg-card-hover); }
+
+        .fab-button {
+            position: fixed;
+            bottom: 24px;
+            right: max(20px, calc(50% - 240px + 20px));
+            width: 56px;
+            height: 56px;
+            border-radius: 28px;
+            background: var(--text-primary);
+            color: var(--bg-primary);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 60;
+            transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .fab-button svg {
+            stroke-width: 4.5px;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .settings-fab {
+            position: fixed;
+            bottom: 24px;
+            left: max(20px, calc(50% - 240px + 20px));
+            width: 56px;
+            height: 56px;
+            border-radius: 28px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 60;
+            transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .settings-fab:active { transform: scale(0.92); }
+        .settings-fab svg {
+            stroke-width: 2.5px;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .fab-menu {
+            position: fixed;
+            bottom: 92px;
+            right: max(20px, calc(50% - 240px + 20px));
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            z-index: 70;
+            min-width: 230px;
+        }
+        .fab-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            text-align: left;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        .fab-menu-item:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .modules-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+
+        .module-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .module-indicator { width: 6px; height: 40px; border-radius: 3px; }
+        .module-info h4 { font-size: 15px; font-weight: 600; }
+        .module-info p { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+        /* Test Runner Screen */
+        .test-runner-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-primary);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .test-runner-header {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .progress-container {
+            flex: 1;
+            margin: 0 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 4px;
+            background: var(--border-color);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--text-primary);
+            transition: width 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .progress-text {
+            font-size: 11px;
+            color: var(--text-tertiary);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .test-runner-card-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            perspective: 1000px;
+        }
+
+        .question-card-solo {
+            width: 100%;
+            max-width: 400px;
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 32px;
+            padding: 36px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 24px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .module-tag {
+            padding: 6px 14px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .question-text-large {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.35;
+        }
+
+        .scale-wrapper-large {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        /* Interactive Scale with Fluid Spring Physics */
+        .interactive-scale-container {
+            position: relative;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            touch-action: none;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .scale-track {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 3px;
+            transition: background 0.3s;
+        }
+
+        .scale-tick {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 2px;
+            height: 12px;
+            background: var(--border-color-strong);
+            transition: opacity 0.3s;
+        }
+
+        .scale-fill {
+            position: absolute;
+            left: 0;
+            height: 6px;
+            border-radius: 3px;
+            pointer-events: none;
+            transition: width 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.3s, opacity 0.3s;
+        }
+
+        .scale-thumb {
+            position: absolute;
+            top: 50%;
+            width: 36px;
+            height: 36px;
+            border-radius: 18px;
+            transform: translate(-50%, -50%) scale(1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--bg-primary);
+            pointer-events: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            transition: left 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.3s, opacity 0.2s, box-shadow 0.3s;
+        }
+
+        .scale-thumb.dragging {
+            transform: translate(-50%, -50%) scale(1.25);
+        }
+
+        .thumb-value {
+            color: #fff;
+            font-weight: 800;
+            font-size: 15px;
+            animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            font-size: 12px;
+            color: var(--text-tertiary);
+            margin-top: 8px;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+
+        .test-runner-footer-solo {
+            padding: 20px 24px 40px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .finish-btn-large {
+            width: 100%;
+            max-width: 400px;
+            height: 60px;
+            border-radius: 20px;
+            background: var(--text-primary);
+            color: var(--bg-primary);
+            border: none;
+            font-size: 17px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255,255,255,0.2);
+            transition: transform 0.15s;
+        }
+        .finish-btn-large:active { transform: scale(0.97); }
+        .finish-btn-large:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        .results-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 28px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 200;
+        }
+
+        .modal-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 28px;
+            width: 100%;
+            max-width: 440px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body x-data="patientApp()" x-init="init()">
+
+    <div class="app-container">
+
+        <!-- MAIN VIEW: HOME / DASHBOARD -->
+        <main class="content-area" x-show="view === 'home'" x-cloak>
+            
+            <div class="dashboard-hero">
+                <div>
+                    <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent-green);">Шкалы Бёрнса</span>
+                    <h2>Оценка состояния</h2>
+                </div>
+                <p>
+                    Пройдите комплексную диагностику депрессии, тревоги, гнева, суицидальных мыслей, отношений, счастья и физического тонуса.
+                </p>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <button @click="view = 'charts'" class="btn-secondary" x-show="history.length > 0">
+                        <i data-lucide="trending-up" style="width: 18px; height: 18px; color: var(--accent-blue);"></i>
+                        <span>Графики и динамика</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- History List directly on Home Screen -->
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
+                <h3 style="font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-tertiary); padding-left: 4px;">История тестов</h3>
+                
+                <template x-if="history.length === 0">
+                    <p style="text-align: center; color: var(--text-tertiary); padding: 20px; background: var(--bg-card); border-radius: 20px; border: 1px dashed var(--border-color);">История пуста.</p>
+                </template>
+
+                <template x-for="item in history" :key="item.id">
+                    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 12px; color: var(--text-secondary);" x-text="formatDate(item.date)"></span>
+                            <span style="font-size: 11px; font-weight: 700; color: var(--accent-green); background: rgba(52,199,89,0.1); padding: 4px 10px; border-radius: 8px;" x-show="item.id === history[0].id">Последний</span>
+                        </div>
+                        <div style="font-size: 16px; font-weight: 600;">Комплексный опрос пройден</div>
+                        <div style="display: flex; gap: 8px;">
+                            <button @click="openResult(item)" class="btn-secondary" style="flex: 1; height: 40px; font-size: 13px;">Результат</button>
+                            <button @click="deleteItem(item.id)" style="width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(255,69,58,0.2); background: rgba(255,69,58,0.05); color: #FF453A; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
+                            </button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Floating Add Button (FAB) & Popup Menu -->
+            <div x-show="openFabMenu" x-cloak class="fab-menu" 
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 transform scale-95 translate-y-4"
+                 x-transition:enter-end="opacity-100 transform scale-100 translate-y-0"
+                 x-transition:leave="transition ease-in duration-150"
+                 x-transition:leave-start="opacity-100 transform scale-100 translate-y-0"
+                 x-transition:leave-end="opacity-0 transform scale-95 translate-y-4"
+                 @click.away="openFabMenu = false">
+                <button @click="startTest(); openFabMenu = false;" class="fab-menu-item">
+                    <i data-lucide="play" style="width: 18px; height: 18px; color: var(--accent-green);"></i>
+                    <span>Пройти новый тест</span>
+                </button>
+            </div>
+
+            <button @click="openFabMenu = !openFabMenu" class="fab-button" title="Меню действий">
+                <i data-lucide="plus" style="width: 26px; height: 26px; transition: transform 0.2s;" :style="openFabMenu ? 'transform: rotate(45deg);' : ''"></i>
+            </button>
+
+        </main>
+
+        <!-- TEST RUNNER SCREEN -->
+        <div class="test-runner-screen" x-show="view === 'runner'" x-cloak>
+            <div class="test-runner-header">
+                <button @click="prevQuestion()" class="icon-btn">
+                    <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+                </button>
+                <div class="progress-container">
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" :style="`width: ${progress}%`"></div>
+                    </div>
+                    <span class="progress-text" x-text="`Вопрос ${currentIndex + 1} из ${questions.length}`"></span>
+                </div>
+                <div style="width: 36px;"></div>
+            </div>
+
+            <div class="test-runner-card-container">
+                <div class="question-card-solo" 
+                     x-transition:enter="transition ease-out duration-300"
+                     x-transition:enter-start="opacity-0 transform translate-y-6 scale-95"
+                     x-transition:enter-end="opacity-100 transform translate-y-0 scale-100"
+                     x-transition:leave="transition ease-in duration-200"
+                     x-transition:leave-start="opacity-100 transform translate-y-0 scale-100"
+                     x-transition:leave-end="opacity-0 transform -translate-y-6 scale-95"
+                     key="currentIndex">
+                    
+                    <span class="module-tag" :style="`background-color: ${currentQuestion.color}20; color: ${currentQuestion.color}`" x-text="currentQuestion.moduleTitle"></span>
+                    <h2 class="question-text-large" x-text="currentQuestion.text"></h2>
+
+                    <div class="scale-wrapper-large">
+                        <div 
+                            class="interactive-scale-container"
+                            @mousedown="onScaleStart($event)"
+                            @touchstart="onScaleStart($event)"
+                            @touchmove="onScaleMove($event)"
+                        >
+                            <div class="scale-track" :style="isDragging ? 'background: var(--border-color-strong)' : ''">
+                                <template x-for="i in 5">
+                                    <div class="scale-tick" :style="`left: ${((i-1)/4)*100}%;`"></div>
+                                </template>
+                            </div>
+
+                            <!-- Fill -->
+                            <div class="scale-fill" :style="`width: ${scalePositionPercent}%; background-color: ${currentQuestion.color}; opacity: ${hasAnswered ? 0.65 : 0};`"></div>
+
+                            <!-- Thumb with spring physics class -->
+                            <div class="scale-thumb" :class="isDragging ? 'dragging' : ''" :style="`left: ${scalePositionPercent}%; background-color: ${hasAnswered ? currentQuestion.color : 'var(--bg-card)'}; opacity: ${hasAnswered || isDragging ? 1 : 0}; box-shadow: ${hasAnswered ? '0 0 25px ' + currentQuestion.color : 'none'};`">
+                                <span class="thumb-value" x-show="hasAnswered" x-text="currentAnswerVal"></span>
+                            </div>
+                        </div>
+
+                        <div class="scale-labels">
+                            <span>0 — Совсем нет</span>
+                            <span>4 — Очень сильно</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="test-runner-footer-solo">
+                <button @click="nextQuestion()" :disabled="!hasAnswered" class="finish-btn-large">
+                    <span x-text="currentIndex === questions.length - 1 ? 'Завершить и посмотреть результат' : 'Далее'"></span>
+                    <i data-lucide="chevron-right" style="width: 20px; height: 20px;"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- RESULTS SCREEN -->
+        <main class="content-area" x-show="view === 'results'" x-cloak>
+            <div class="results-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 16px;">
+                    <div>
+                        <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--accent-green);" x-text="justCompleted ? 'Тест завершен' : 'Результаты'"></span>
+                        <h2 style="font-size: 20px; font-weight: 700; margin-top: 2px;" x-text="formatDate(activeResult?.date)"></h2>
+                    </div>
+                    <button @click="view = 'home'" class="icon-btn">
+                        <i data-lucide="x" style="width: 18px; height: 18px;"></i>
+                    </button>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 14px;">
+                    <template x-for="(score, modId) in activeResult?.scores" :key="modId">
+                        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-weight: 600; font-size: 14px;" x-text="getModuleTitle(modId)"></span>
+                                <span style="font-weight: 700; font-size: 13px; padding: 3px 10px; background: var(--bg-input); border-radius: 8px;" x-text="`${score} баллов`"></span>
+                            </div>
+                            <div style="width: 100%; height: 6px; background: var(--border-color); border-radius: 3px; overflow: hidden;">
+                                <div class="progress-bar-fill" :style="`width: ${Math.min(100, (score / getMaxScore(modId)) * 100)}%; background-color: ${getModuleColor(modId)}`"></div>
+                            </div>
+                            <p style="font-size: 12px; color: var(--text-secondary);" x-text="getInsight(modId, score)"></p>
+                        </div>
+                    </template>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button @click="view = 'charts'" class="btn-secondary" style="flex: 1;">Графики</button>
+                    <button @click="view = 'home'" class="btn-primary" style="flex: 1;">На главную</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- CHARTS SCREEN -->
+        <main class="content-area" x-show="view === 'charts'" x-cloak>
+            <div class="results-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 16px;">
+                    <h2 style="font-size: 18px; font-weight: 700;">Графики динамики</h2>
+                    <button @click="view = 'home'" class="icon-btn">
+                        <i data-lucide="x" style="width: 18px; height: 18px;"></i>
+                    </button>
+                </div>
+
+                <div style="position: relative; height: 320px; width: 100%;">
+                    <canvas id="dynamicsChart"></canvas>
+                </div>
+                <p style="font-size: 11px; color: var(--text-tertiary); text-align: center;">Динамика баллов по шкалам во времени</p>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div class="modal-overlay" x-show="openSettingsModal" x-cloak>
+        <div class="modal-card" @click.away="openSettingsModal = false">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                    <i data-lucide="github" style="width: 20px; height: 20px; color: var(--accent-green);"></i>
+                    <span>GitHub Синхронизация</span>
+                </h3>
+                <button @click="openSettingsModal = false" class="icon-btn"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
+            </div>
+            <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.4;">
+                Введите ваш GitHub Personal Access Token и ID приватного Gist для сохранения и синхронизации результатов тестов между устройствами.
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div>
+                    <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 4px;">GitHub Token (ghp_...)</label>
+                    <input type="password" x-model="ghToken" placeholder="ghp_..." style="width: 100%; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; color: #fff; font-size: 14px; outline: none;">
+                </div>
+                <div>
+                    <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Gist ID</label>
+                    <input type="text" x-model="ghGistId" placeholder="abcdef..." style="width: 100%; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; color: #fff; font-size: 14px; outline: none;">
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button @click="openSettingsModal = false" class="btn-secondary" style="padding: 0 20px; height: 44px;">Отмена</button>
+                <button @click="saveSettings()" class="btn-primary" style="padding: 0 24px; height: 44px; font-size: 14px;">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Script Logic -->
+
+    <!-- SCRIPT LOGIC -->
+    <script>
+        const MODULES = [
+            { id: 'bms_depression', title: 'Депрессия', color: '#007AFF', questionCount: 9, timeEst: 5 },
+            { id: 'bms_anxiety', title: 'Тревога', color: '#FF9500', questionCount: 5, timeEst: 3 },
+            { id: 'bms_anger', title: 'Гнев', color: '#FF3B30', questionCount: 5, timeEst: 3 },
+            { id: 'bms_suicide', title: 'Суицид', color: '#5856D6', questionCount: 3, timeEst: 1 },
+            { id: 'tuo_relationships', title: 'Отношения', color: '#AF52DE', questionCount: 9, timeEst: 5 },
+            { id: 'bms_happiness', title: 'Счастье', color: '#34C759', questionCount: 10, timeEst: 6 },
+            { id: 'bms_physical', title: 'Физическое состояние', color: '#5AC8FA', questionCount: 8, timeEst: 5 }
+        ];
+
+        const ALL_QUESTIONS = {
+            'bms_depression': [
+                "Чувствуешь ли себя грустным, подавленным, несчастным, тоскливо, мрачно на душе?",
+                "Ощущение отчаяния, безнадёжности, кажется, что всё бессмысленно, будто впереди ничего хорошего нет?",
+                "Чувствуешь вину, стыд или ругаешь себя за что-то?",
+                "Чувствуешь себя никчёмым, бесполезным, неполноценным, не такой, как надо, хуже других?",
+                "Чувствуешь что у тебя перегруз, апатия, нет энергии и мотивации, всё лень делать?",
+                "Ничто не радует, пропало удовольствие от жизни, всё кажется пустым и пресным?",
+                "Чувствуешь себя одиноким, нелюбимым или изолированным, будто отрезан от людей?",
+                "Трудно принимать решения, нерешительность, сомнения, откладываешь дела?",
+                "Кажется, что стал хуже выглядеть, не нравится своя внешность?"
+            ],
+            'bms_anxiety': [
+                "Чувствуешь тревогу, волнение, внутреннее напряжение, не можешь расслабиться?",
+                "Бывают внезапные приступы паники, страшно без причины?",
+                "Испытываешь чувство опасности, необъяснимого страха или ощущение неизбежной беды?",
+                "Замучили навязчивые мысли, постоянные переживания, не можешь «выключить» голову?",
+                "Нервничаешь, всё внутри напряжено, словно натянутая струна, не можешь расслабиться?"
+            ],
+            'bms_anger': [
+                "Чувствуешь разочарование или расстройство?",
+                "Тебя раздражают люди или какие-то ситуации?",
+                "Есть обида, недовольство, вражда?",
+                "Чувствуешь несправедливости, хочется спорить или конфликтовать с другими?",
+                "Ты злишься, тебя всё бесит, ты вспыльчив?"
+            ],
+            'bms_suicide': [
+                "Бывает ли желание просто исчезнуть или умереть?",
+                "Возникают ли мысли о смерти или самоубийстве?",
+                "Были ли у тебя попытки или конкретные планы покончить с собой?"
+            ],
+            'tuo_relationships': [
+                "Между вами есть открытость, искреннее общение, поддержка и понимание?",
+                "Чувствуешь, что тебя понимают, и можешь свободно выражать свои чувства?",
+                "Как вы справляетесь с конфликтами и спорами, находите общий язык?",
+                "В ваших отношениях есть доброжелательность, привязанность, забота?",
+                "Есть доверие и чувство близости между вами?",
+                "Насколько ты доволен своей ролью в этих отношениях?",
+                "Насколько доволен ролью другого человека?",
+                "В целом, насколько доволен вашими отношениями?",
+                "Насколько ты удовлетворён интимной стороной ваших отношений?"
+            ],
+            'bms_happiness': [
+                "Ощущение счастья, радость и удовольствие: способность радоваться хорошим и обыденным вещам, чувствовать удовлетворенность жизнью и кайфовать от нее.",
+                "Чувствуешь, что ты важен и ценен, достойный всего?",
+                "Нравишься себе — относишься к себе с теплом, видишь в себе хорошее, чувствуешь своё достоинство?",
+                "Чувствуешь близость с людьми — что не один, есть контакт, живая связь?",
+                "Чувствуешь, что занимаешься чем-то важным, достигаешь результатов, движешься вперед, увлечен своими делами?",
+                "Есть желание действовать, энергия, мотивация — чувствуешь себя живым, продуктивным?",
+                "Спокоен, расслаблен, чувствуешь внутреннее равновесие?",
+                "Ты чувствуешь связь с миром, другими людьми, чем-то большим?",
+                "Чувствуешь надежду, оптимизм и уверенность в будущем — будто всё ещё может быть хорошо?",
+                "В целом, насколько доволен своей жизнью?"
+            ],
+            'bms_physical': [
+                "Постоянная усталость, недостаток энергии, ощущение выжатости, без сил.",
+                "Проблемы со сном — трудно заснуть, просыпаешься среди ночи или слишком рано утром?",
+                "Изменение аппетита — стал есть больше или наоборот почти не ешь?",
+                "Пропал интерес к сексу или стало меньше желания?",
+                "Проблемы с концентрацией — сложно сосредоточиться, читать, думать, всё расплывается?",
+                "Учащённое сердцебиение, потливость, дрожь, головокружение, тошнота, нехватка воздуха?",
+                "Часто беспокоишься о своём здоровье, видишь у себя «симптомы»?",
+                "Чувство, будто ты сам или мир вокруг тебя нереален?"
+            ]
+        };
+
+        function patientApp() {
+            return {
+                view: 'home',
+                modules: MODULES,
+                history: [],
+                questions: [],
+                currentIndex: 0,
+                answers: {},
+                activeResult: null,
+                justCompleted: false,
+                isDragging: false,
+                openSettingsModal: false,
+                openFabMenu: false,
+                ghToken: localStorage.getItem('gh_token') || '',
+                ghGistId: localStorage.getItem('gh_gist_id') || '',
+                cloudSynced: false,
+
+                init() {
+                    const saved = localStorage.getItem('patient_history');
+                    if (saved) {
+                        try { this.history = JSON.parse(saved); } catch (e) {}
+                    }
+                    this.cloudSynced = !!this.ghToken;
+                    if (this.cloudSynced && this.ghGistId) {
+                        this.fetchFromGitHub();
+                    }
+                    this.$watch('view', (val) => {
+                        if (val === 'charts') {
+                            this.$nextTick(() => this.renderChart());
+                        }
+                        this.$nextTick(() => lucide.createIcons());
+                    });
+                    this.$nextTick(() => lucide.createIcons());
+                },
+
+                startTest() {
+                    let qList = [];
+                    MODULES.forEach(mod => {
+                        const items = ALL_QUESTIONS[mod.id] || [];
+                        items.forEach((text, idx) => {
+                            qList.push({
+                                id: `${mod.id}_${idx}`,
+                                text,
+                                moduleId: mod.id,
+                                moduleTitle: mod.title,
+                                color: mod.color
+                            });
+                        });
+                    });
+                    this.questions = qList;
+                    this.currentIndex = 0;
+                    this.answers = {};
+                    this.view = 'runner';
+                },
+
+                get currentQuestion() {
+                    return this.questions[this.currentIndex] || {};
+                },
+
+                get currentAnswerVal() {
+                    return this.answers[this.currentQuestion.id] ?? -1;
+                },
+
+                get hasAnswered() {
+                    return this.currentAnswerVal !== -1;
+                },
+
+                get scalePositionPercent() {
+                    const val = this.currentAnswerVal;
+                    return val === -1 ? 0 : (val / 4) * 100;
+                },
+
+                get progress() {
+                    if (!this.questions.length) return 0;
+                    return ((this.currentIndex + 1) / this.questions.length) * 100;
+                },
+
+                handleScaleInteraction(clientX, rect) {
+                    const x = Math.max(0, Math.min(clientX - rect.left, rect.width));
+                    const percentage = x / rect.width;
+                    const val = Math.round(percentage * 4);
+                    this.answers[this.currentQuestion.id] = val;
+                },
+
+                onScaleStart(e) {
+                    this.isDragging = true;
+                    const container = e.currentTarget;
+                    const rect = container.getBoundingClientRect();
+                    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                    this.handleScaleInteraction(clientX, rect);
+
+                    const onMouseMove = (ev) => {
+                        const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+                        this.handleScaleInteraction(cx, rect);
+                    };
+
+                    const onMouseUp = () => {
+                        this.isDragging = false;
+                        window.removeEventListener('mousemove', onMouseMove);
+                        window.removeEventListener('mouseup', onMouseUp);
+                        window.removeEventListener('touchmove', onMouseMove);
+                        window.removeEventListener('touchend', onMouseUp);
+
+                        if (this.hasAnswered && this.currentIndex < this.questions.length - 1) {
+                            setTimeout(() => this.nextQuestion(), 350);
+                        } else if (this.hasAnswered && this.currentIndex === this.questions.length - 1) {
+                            setTimeout(() => this.finishTest(), 350);
+                        }
+                    };
+
+                    window.addEventListener('mousemove', onMouseMove);
+                    window.addEventListener('mouseup', onMouseUp);
+                    window.addEventListener('touchmove', onMouseMove);
+                    window.addEventListener('touchend', onMouseUp);
+                },
+
+                onScaleMove(e) {},
+
+                nextQuestion() {
+                    if (this.currentIndex < this.questions.length - 1) {
+                        this.currentIndex++;
+                    } else {
+                        this.finishTest();
+                    }
+                },
+
+                prevQuestion() {
+                    if (this.currentIndex > 0) {
+                        this.currentIndex--;
+                    } else {
+                        this.view = 'home';
+                    }
+                },
+
+                finishTest() {
+                    let scores = {};
+                    MODULES.forEach(mod => {
+                        let sum = 0;
+                        const items = ALL_QUESTIONS[mod.id] || [];
+                        items.forEach((_, idx) => {
+                            const qId = `${mod.id}_${idx}`;
+                            if (this.answers[qId] !== undefined) {
+                                sum += this.answers[qId];
+                            }
+                        });
+                        scores[mod.id] = sum;
+                    });
+
+                    const record = {
+                        id: 'test_' + Date.now(),
+                        date: new Date().toISOString(),
+                        scores: scores,
+                        answers: this.answers
+                    };
+
+                    this.history.unshift(record);
+                    this.saveHistory();
+                    this.activeResult = record;
+                    this.justCompleted = true;
+                    this.view = 'results';
+                },
+
+                openResult(record) {
+                    this.activeResult = record;
+                    this.justCompleted = false;
+                    this.view = 'results';
+                },
+
+                deleteItem(id) {
+                    this.history = this.history.filter(h => h.id !== id);
+                    this.saveHistory();
+                },
+
+                saveHistory() {
+                    localStorage.setItem('patient_history', JSON.stringify(this.history));
+                    if (this.ghToken && this.ghGistId) {
+                        this.syncToGitHub();
+                    }
+                },
+
+                getModuleTitle(modId) {
+                    const m = MODULES.find(x => x.id === modId);
+                    return m ? m.title : modId;
+                },
+
+                getModuleColor(modId) {
+                    const m = MODULES.find(x => x.id === modId);
+                    return m ? m.color : '#34C759';
+                },
+
+                getMaxScore(modId) {
+                    const items = ALL_QUESTIONS[modId] || [];
+                    return items.length * 4;
+                },
+
+                getInsight(modId, score) {
+                    if (score <= 5) return "Показатель в норме.";
+                    if (score <= 15) return "Умеренный уровень. Обратите внимание.";
+                    return "Высокий уровень. Рекомендуется проработать в дневнике.";
+                },
+
+                formatDate(isoStr) {
+                    const d = new Date(isoStr);
+                    return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                },
+
+                saveSettings() {
+                    localStorage.setItem('gh_token', this.ghToken);
+                    localStorage.setItem('gh_gist_id', this.ghGistId);
+                    this.cloudSynced = !!this.ghToken;
+                    this.openSettingsModal = false;
+                    alert('Настройки GitHub сохранены!');
+                    if (this.ghToken && this.ghGistId) {
+                        this.fetchFromGitHub();
+                    }
+                },
+
+                async syncToGitHub() {
+                    if (!this.ghToken || !this.ghGistId) return;
+                    try {
+                        await fetch(`https://api.github.com/gists/${this.ghGistId}`, {
+                            method: 'PATCH',
+                            headers: {
+                                'Authorization': `token ${this.ghToken}`,
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                description: "Patient Tests History Backup",
+                                files: {
+                                    "patient_history.json": {
+                                        content: JSON.stringify(this.history, null, 2)
+                                    }
+                                }
+                            })
+                        });
+                    } catch (e) {
+                        console.error("Gist sync error", e);
+                    }
+                },
+
+                async fetchFromGitHub() {
+                    if (!this.ghToken || !this.ghGistId) return;
+                    try {
+                        const res = await fetch(`https://api.github.com/gists/${this.ghGistId}`, {
+                            headers: { 'Authorization': `token ${this.ghToken}` }
+                        });
+                        const data = await res.json();
+                        if (data.files && data.files["patient_history.json"]) {
+                            const parsed = JSON.parse(data.files["patient_history.json"].content);
+                            if (Array.isArray(parsed)) {
+                                this.history = parsed;
+                                localStorage.setItem('patient_history', JSON.stringify(this.history));
+                            }
+                        }
+                    } catch (e) {
+                        console.error("Gist fetch error", e);
+                    }
+                },
+
+                renderChart() {
+                    const ctx = document.getElementById('dynamicsChart');
+                    if (!ctx) return;
+
+                    const labels = [...this.history].reverse().map(h => this.formatDate(h.date));
+                    const datasets = MODULES.map(mod => ({
+                        label: mod.title,
+                        data: [...this.history].reverse().map(h => h.scores[mod.id] || 0),
+                        borderColor: mod.color,
+                        backgroundColor: mod.color + '22',
+                        borderWidth: 2,
+                        tension: 0.3
+                    }));
+
+                    if (window.chartInstance) {
+                        window.chartInstance.destroy();
+                    }
+
+                    window.chartInstance = new Chart(ctx, {
+                        type: 'line',
+                        data: { labels, datasets },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { labels: { color: '#fff', font: { size: 10 } } }
+                            },
+                            scales: {
+                                x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#888', font: { size: 9 } } },
+                                y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#888', font: { size: 9 } } }
+                            }
+                        }
+                    });
+                }
+            }
+        }
+    </script>
+</body>
+</html>
