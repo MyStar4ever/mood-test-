@@ -593,8 +593,10 @@
         </main>
 
         <!-- Card Action Bottom Sheet -->
-        <div class="modal-overlay" :class="openCardMenuId !== null ? 'open' : ''" @click="if ($event.target === $el) openCardMenuId = null;">
-            <div class="bottom-sheet-modal">
+        <div x-show="openCardMenuId !== null" x-cloak style="position: fixed; inset: 0; background: rgba(0,0,0,0.3); display: flex; align-items: flex-end; padding: 0; z-index: 200;" @click="openCardMenuId = null">
+            <div @click.stop 
+                 style="background: var(--bg-secondary); border-top: 1px solid var(--border-color); border-radius: 28px 28px 0 0; width: 100%; max-width: 480px; padding: 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 -20px 40px rgba(0,0,0,0.5); margin: 0 auto;">
+                
                 <div style="width: 40px; height: 4px; background: var(--border-color-strong); border-radius: 2px; align-self: center; margin-bottom: 4px;"></div>
 
                 <button @click="copyResult(history.find(x => x.id === openCardMenuId)); openCardMenuId = null;" style="display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 14px; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary); font-size: 15px; font-weight: 600; border-radius: 16px; cursor: pointer;">
