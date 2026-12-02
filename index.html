@@ -173,25 +173,26 @@
 
         .settings-fab {
             position: fixed;
-            bottom: 24px;
-            left: max(20px, calc(50% - 240px + 20px));
-            width: 56px;
-            height: 56px;
-            border-radius: 28px;
+            top: 20px;
+            right: max(20px, calc(50% - 240px + 20px));
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
             background: var(--bg-card);
+            backdrop-filter: blur(10px);
             border: 1px solid var(--border-color);
             color: var(--text-primary);
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
             z-index: 60;
-            transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: transform 0.15s ease;
         }
         .settings-fab:active { transform: scale(0.92); }
         .settings-fab svg {
-            stroke-width: 2.5px;
+            stroke-width: 2px;
             stroke-linecap: round;
             stroke-linejoin: round;
         }
@@ -467,13 +468,36 @@
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.75);
-            backdrop-filter: blur(10px);
+            background: rgba(0,0,0,0.3);
             display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
+            align-items: flex-end;
+            padding: 0;
             z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .bottom-sheet-modal {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            border-radius: 28px 28px 0 0;
+            width: 100%;
+            max-width: 480px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 -20px 40px rgba(0,0,0,0.5);
+            transform: translateY(100%);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            margin: 0 auto;
+        }
+        .modal-overlay.open .bottom-sheet-modal {
+            transform: translateY(0);
         }
 
         .modal-card {
@@ -494,7 +518,12 @@
 </head>
 <body x-data="patientApp()" x-init="init()">
 
-    <div class="app-container">
+    <div class="app-container" style="position: relative;">
+
+        <!-- Floating Settings Button (Top Right) -->
+        <button @click="openSettingsModal = true" class="settings-fab" title="GitHub настройки">
+            <i data-lucide="settings" style="width: 20px; height: 20px;"></i>
+        </button>
 
         <!-- MAIN VIEW: HOME / DASHBOARD -->
         <main class="content-area" x-show="view === 'home'" x-cloak>
@@ -524,17 +553,19 @@
                 </template>
 
                 <template x-for="item in history" :key="item.id">
-                    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+                    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 12px; position: relative;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <span style="font-size: 12px; color: var(--text-secondary);" x-text="formatDate(item.date)"></span>
-                            <span style="font-size: 11px; font-weight: 700; color: var(--accent-green); background: rgba(52,199,89,0.1); padding: 4px 10px; border-radius: 8px;" x-show="item.id === history[0].id">Последний</span>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span style="font-size: 12px; color: var(--text-secondary);" x-text="formatDate(item.date)"></span>
+                                <span style="font-size: 11px; font-weight: 700; color: var(--accent-green); background: rgba(52,199,89,0.1); padding: 3px 8px; border-radius: 6px;" x-show="item.id === history[0].id">Последний</span>
+                            </div>
+                            <button @click="openCardMenuId = item.id" class="icon-btn" style="width: 32px; height: 32px; border-radius: 10px;">
+                                <i data-lucide="more-horizontal" style="width: 16px; height: 16px;"></i>
+                            </button>
                         </div>
                         <div style="font-size: 16px; font-weight: 600;">Комплексный опрос пройден</div>
-                        <div style="display: flex; gap: 8px;">
-                            <button @click="openResult(item)" class="btn-secondary" style="flex: 1; height: 40px; font-size: 13px;">Результат</button>
-                            <button @click="deleteItem(item.id)" style="width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(255,69,58,0.2); background: rgba(255,69,58,0.05); color: #FF453A; display: flex; align-items: center; justify-content: center; cursor: pointer;">
-                                <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
-                            </button>
+                        <div>
+                            <button @click="openResult(item)" class="btn-secondary" style="width: 100%; height: 42px; font-size: 14px;">Результат →</button>
                         </div>
                     </div>
                 </template>
@@ -560,6 +591,23 @@
             </button>
 
         </main>
+
+        <!-- Card Action Bottom Sheet -->
+        <div class="modal-overlay" :class="openCardMenuId !== null ? 'open' : ''" @click="if ($event.target === $el) openCardMenuId = null;">
+            <div class="bottom-sheet-modal">
+                <div style="width: 40px; height: 4px; background: var(--border-color-strong); border-radius: 2px; align-self: center; margin-bottom: 4px;"></div>
+
+                <button @click="copyResult(history.find(x => x.id === openCardMenuId)); openCardMenuId = null;" style="display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 14px; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary); font-size: 15px; font-weight: 600; border-radius: 16px; cursor: pointer;">
+                    <i data-lucide="copy" style="width: 18px; height: 18px;"></i>
+                    <span>Копировать результат</span>
+                </button>
+
+                <button @click="deleteItem(openCardMenuId); openCardMenuId = null;" style="display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 14px; background: rgba(255,69,58,0.1); border: 1px solid rgba(255,69,58,0.3); color: #FF453A; font-size: 15px; font-weight: 600; border-radius: 16px; cursor: pointer;">
+                    <i data-lucide="trash-2" style="width: 18px; height: 18px;"></i>
+                    <span>Удалить тест</span>
+                </button>
+            </div>
+        </div>
 
         <!-- TEST RUNNER SCREEN -->
         <div class="test-runner-screen" x-show="view === 'runner'" x-cloak>
@@ -804,6 +852,7 @@
                 isDragging: false,
                 openSettingsModal: false,
                 openFabMenu: false,
+                openCardMenuId: null,
                 ghToken: localStorage.getItem('gh_token') || '',
                 ghGistId: localStorage.getItem('gh_gist_id') || '',
                 cloudSynced: false,
@@ -821,6 +870,9 @@
                         if (val === 'charts') {
                             this.$nextTick(() => this.renderChart());
                         }
+                        this.$nextTick(() => lucide.createIcons());
+                    });
+                    this.$watch('openCardMenuId', () => {
                         this.$nextTick(() => lucide.createIcons());
                     });
                     this.$nextTick(() => lucide.createIcons());
@@ -962,6 +1014,19 @@
                 deleteItem(id) {
                     this.history = this.history.filter(h => h.id !== id);
                     this.saveHistory();
+                },
+
+                copyResult(item) {
+                    if (!item) return;
+                    let text = `Результат теста от ${this.formatDate(item.date)}:\n`;
+                    for (const [modId, score] of Object.entries(item.scores)) {
+                        text += `- ${this.getModuleTitle(modId)}: ${score} баллов\n`;
+                    }
+                    navigator.clipboard.writeText(text).then(() => {
+                        alert('Результат скопирован в буфер обмена!');
+                    }).catch(() => {
+                        alert('Не удалось скопировать.');
+                    });
                 },
 
                 saveHistory() {
