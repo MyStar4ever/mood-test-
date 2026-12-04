@@ -309,8 +309,7 @@
         .question-card-solo {
             width: 100%;
             max-width: 400px;
-            height: 360px;
-            min-height: 360px;
+            height: 380px; /* Фиксированная высота, чтобы ничего не прыгало */
             background: var(--bg-card);
             backdrop-filter: blur(20px);
             border: 1px solid var(--border-color);
@@ -319,10 +318,32 @@
             display: flex;
             flex-direction: column;
             align-items: flex-start;
-            text-align: left;
-            justify-content: space-between;
+            gap: 0; /* Управляем отступами внутри анимированного контейнера */
             box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
             overflow: hidden;
+            position: relative;
+        }
+
+        .question-content-anim {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            transition: opacity 0.2s ease;
+        }
+
+        .question-content-anim.fade-out {
+            opacity: 0;
+            /* Убрал translateY, чтобы не было движения вверх/вниз */
+        }
+
+        .question-text-container {
+            height: 120px; /* Фиксированная зона под текст вопроса */
+            display: flex;
+            align-items: flex-start;
+            margin-top: 16px;
+            margin-bottom: 60px; /* Опустил шкалу ниже */
         }
 
         .module-tag {
@@ -627,17 +648,12 @@
 
             <div class="test-runner-card-container">
                 <div class="question-card-solo">
-                    <div x-show="cardVisible"
-                         x-transition:enter="transition ease-out duration-250"
-                         x-transition:enter-start="opacity-0 transform translate-x-6 scale-95"
-                         x-transition:enter-end="opacity-100 transform translate-x-0 scale-100"
-                         x-transition:leave="transition ease-in duration-120"
-                         x-transition:leave-start="opacity-100 transform translate-x-0 scale-100"
-                         x-transition:leave-end="opacity-0 transform -translate-x-6 scale-95"
-                         style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;">
-                        
+                    <div class="question-content-anim" :class="questionFade ? 'fade-out' : ''">
                         <span class="module-tag" :style="`background-color: ${currentQuestion.color}20; color: ${currentQuestion.color}`" x-text="currentQuestion.moduleTitle"></span>
-                        <h2 class="question-text-large" x-text="currentQuestion.text"></h2>
+                        
+                        <div class="question-text-container">
+                            <h2 class="question-text-large" x-text="currentQuestion.text"></h2>
+                        </div>
 
                         <div class="scale-wrapper-large">
                             <div 
@@ -835,7 +851,7 @@
                 activeResult: null,
                 justCompleted: false,
                 isDragging: false,
-                cardVisible: true,
+                questionFade: false,
                 openSettingsModal: false,
                 openFabMenu: false,
                 openCardMenuId: null,
@@ -853,10 +869,10 @@
                         this.fetchFromGitHub();
                     }
                     this.$watch('currentIndex', () => {
-                        this.cardVisible = false;
+                        this.questionFade = true;
                         setTimeout(() => {
-                            this.cardVisible = true;
-                        }, 120);
+                            this.questionFade = false;
+                        }, 200);
                     });
                     this.$watch('view', (val) => {
                         if (val === 'home') {
@@ -963,7 +979,11 @@
 
                 nextQuestion() {
                     if (this.currentIndex < this.questions.length - 1) {
-                        this.currentIndex++;
+                        this.questionFade = true;
+                        setTimeout(() => {
+                            this.currentIndex++;
+                            this.questionFade = false;
+                        }, 200);
                     } else {
                         this.finishTest();
                     }
@@ -971,7 +991,11 @@
 
                 prevQuestion() {
                     if (this.currentIndex > 0) {
-                        this.currentIndex--;
+                        this.questionFade = true;
+                        setTimeout(() => {
+                            this.currentIndex--;
+                            this.questionFade = false;
+                        }, 200);
                     } else {
                         this.view = 'home';
                     }
