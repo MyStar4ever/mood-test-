@@ -330,12 +330,12 @@
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
-            transition: opacity 0.2s ease;
+            transition: opacity 0.25s ease-out;
+            will-change: opacity;
         }
 
         .question-content-anim.fade-out {
             opacity: 0;
-            /* Убрал translateY, чтобы не было движения вверх/вниз */
         }
 
         .question-text-container {
@@ -851,6 +851,7 @@
                 activeResult: null,
                 justCompleted: false,
                 isDragging: false,
+                isTransitioning: false,
                 questionFade: false,
                 openSettingsModal: false,
                 openFabMenu: false,
@@ -944,58 +945,92 @@
                 },
 
                 onScaleStart(e) {
+                    if (this.isTransitioning) return;
+                    
+                    // Предотвращаем дублирование событий (touch + mouse)
+                    if (e.type === 'touchstart') {
+                        // Не вызываем preventDefault, чтобы не блокировать скролл, 
+                        // но помечаем, что мы обработали касание
+                        this._lastTouchTime = Date.now();
+                    } else if (e.type === 'mousedown' && this._lastTouchTime && (Date.now() - this._lastTouchTime < 500)) {
+                        return;
+                    }
+
                     this.isDragging = true;
                     const container = e.currentTarget;
                     const rect = container.getBoundingClientRect();
-                    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-                    this.handleScaleInteraction(clientX, rect);
+                    const getX = (ev) => ev.touches ? ev.touches[0].clientX : ev.clientX;
+                    
+                    this.handleScaleInteraction(getX(e), rect);
 
-                    const onMouseMove = (ev) => {
-                        const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
-                        this.handleScaleInteraction(cx, rect);
+                    const onMove = (ev) => {
+                        this.handleScaleInteraction(getX(ev), rect);
                     };
 
-                    const onMouseUp = () => {
+                    const onEnd = () => {
                         this.isDragging = false;
-                        window.removeEventListener('mousemove', onMouseMove);
-                        window.removeEventListener('mouseup', onMouseUp);
-                        window.removeEventListener('touchmove', onMouseMove);
-                        window.removeEventListener('touchend', onMouseUp);
+                        window.removeEventListener('mousemove', onMove);
+                        window.removeEventListener('mouseup', onEnd);
+                        window.removeEventListener('touchmove', onMove);
+                        window.removeEventListener('touchend', onEnd);
 
-                        if (this.hasAnswered && this.currentIndex < this.questions.length - 1) {
-                            setTimeout(() => this.nextQuestion(), 350);
-                        } else if (this.hasAnswered && this.currentIndex === this.questions.length - 1) {
-                            setTimeout(() => this.finishTest(), 350);
+                        if (this.hasAnswered && !this.isTransitioning) {
+                            if (this.currentIndex < this.questions.length - 1) {
+                                setTimeout(() => this.nextQuestion(), 300);
+                            } else {
+                                setTimeout(() => this.finishTest(), 300);
+                            }
                         }
                     };
 
-                    window.addEventListener('mousemove', onMouseMove);
-                    window.addEventListener('mouseup', onMouseUp);
-                    window.addEventListener('touchmove', onMouseMove);
-                    window.addEventListener('touchend', onMouseUp);
+                    window.addEventListener('mousemove', onMove);
+                    window.addEventListener('mouseup', onEnd);
+                    window.addEventListener('touchmove', onMove, { passive: true });
+                    window.addEventListener('touchend', onEnd);
                 },
 
                 onScaleMove(e) {},
 
                 nextQuestion() {
+                    if (this.isTransitioning) return;
                     if (this.currentIndex < this.questions.length - 1) {
+                        this.isTransitioning = true;
                         this.questionFade = true;
+                        
                         setTimeout(() => {
                             this.currentIndex++;
-                            this.questionFade = false;
-                        }, 200);
+                            this.$nextTick(() => {
+                                // Даем браузеру время отрисовать новый контент перед появлением
+                                setTimeout(() => {
+                                    this.questionFade = false;
+                                    // Разблокируем ввод чуть позже, когда анимация закончится
+                                    setTimeout(() => {
+                                        this.isTransitioning = false;
+                                    }, 200);
+                                }, 50);
+                            });
+                        }, 250);
                     } else {
                         this.finishTest();
                     }
                 },
 
                 prevQuestion() {
+                    if (this.isTransitioning) return;
                     if (this.currentIndex > 0) {
+                        this.isTransitioning = true;
                         this.questionFade = true;
                         setTimeout(() => {
                             this.currentIndex--;
-                            this.questionFade = false;
-                        }, 200);
+                            this.$nextTick(() => {
+                                setTimeout(() => {
+                                    this.questionFade = false;
+                                    setTimeout(() => {
+                                        this.isTransitioning = false;
+                                    }, 200);
+                                }, 50);
+                            });
+                        }, 250);
                     } else {
                         this.view = 'home';
                     }
