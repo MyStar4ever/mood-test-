@@ -648,39 +648,39 @@
 
             <div class="test-runner-card-container">
                 <div class="question-card-solo">
+                    <span class="module-tag" :class="tagFade ? 'fade-out' : ''" :style="`background-color: ${currentQuestion.color}20; color: ${currentQuestion.color}; transition: opacity 0.25s ease-out; will-change: opacity;`" x-text="currentQuestion.moduleTitle"></span>
+                    
                     <div class="question-content-anim" :class="questionFade ? 'fade-out' : ''">
-                        <span class="module-tag" :style="`background-color: ${currentQuestion.color}20; color: ${currentQuestion.color}`" x-text="currentQuestion.moduleTitle"></span>
-                        
                         <div class="question-text-container">
                             <h2 class="question-text-large" x-text="currentQuestion.text"></h2>
                         </div>
+                    </div>
 
-                        <div class="scale-wrapper-large">
-                            <div 
-                                class="interactive-scale-container"
-                                @mousedown="onScaleStart($event)"
-                                @touchstart="onScaleStart($event)"
-                                @touchmove="onScaleMove($event)"
-                            >
-                                <div class="scale-track" :style="isDragging ? 'background: var(--border-color-strong)' : ''">
-                                    <template x-for="i in 5">
-                                        <div class="scale-tick" :style="`left: ${((i-1)/4)*100}%;`"></div>
-                                    </template>
-                                </div>
-
-                                <!-- Fill -->
-                                <div class="scale-fill" :style="`width: ${scalePositionPercent}%; background-color: ${currentQuestion.color}; opacity: ${hasAnswered ? 0.65 : 0};`"></div>
-
-                                <!-- Thumb with spring physics class -->
-                                <div class="scale-thumb" :class="isDragging ? 'dragging' : ''" :style="`left: ${scalePositionPercent}%; background-color: ${hasAnswered ? currentQuestion.color : 'var(--bg-card)'}; opacity: ${hasAnswered || isDragging ? 1 : 0}; box-shadow: ${hasAnswered ? '0 0 25px ' + currentQuestion.color : 'none'};`">
-                                    <span class="thumb-value" x-show="hasAnswered" x-text="currentAnswerVal"></span>
-                                </div>
+                    <div class="scale-wrapper-large">
+                        <div 
+                            class="interactive-scale-container"
+                            @mousedown="onScaleStart($event)"
+                            @touchstart="onScaleStart($event)"
+                            @touchmove="onScaleMove($event)"
+                        >
+                            <div class="scale-track" :style="isDragging ? 'background: var(--border-color-strong)' : ''">
+                                <template x-for="i in 5">
+                                    <div class="scale-tick" :style="`left: ${((i-1)/4)*100}%;`"></div>
+                                </template>
                             </div>
 
-                            <div class="scale-labels">
-                                <span>0 — Совсем нет</span>
-                                <span>4 — Очень сильно</span>
+                            <!-- Fill -->
+                            <div class="scale-fill" :style="`width: ${scalePositionPercent}%; background-color: ${currentQuestion.color}; opacity: ${hasAnswered ? 0.65 : 0};`"></div>
+
+                            <!-- Thumb with spring physics class -->
+                            <div class="scale-thumb" :class="isDragging ? 'dragging' : ''" :style="`left: ${scalePositionPercent}%; background-color: ${hasAnswered ? currentQuestion.color : 'var(--bg-card)'}; opacity: ${hasAnswered || isDragging ? 1 : 0}; box-shadow: ${hasAnswered ? '0 0 25px ' + currentQuestion.color : 'none'};`">
+                                <span class="thumb-value" x-show="hasAnswered" x-text="currentAnswerVal"></span>
                             </div>
+                        </div>
+
+                        <div class="scale-labels">
+                            <span>0 — Совсем нет</span>
+                            <span>4 — Очень сильно</span>
                         </div>
                     </div>
                 </div>
@@ -853,6 +853,7 @@
                 isDragging: false,
                 isTransitioning: false,
                 questionFade: false,
+                tagFade: false,
                 openSettingsModal: false,
                 openFabMenu: false,
                 openCardMenuId: null,
@@ -995,15 +996,22 @@
                     if (this.isTransitioning) return;
                     if (this.currentIndex < this.questions.length - 1) {
                         this.isTransitioning = true;
+                        
+                        const nextQ = this.questions[this.currentIndex + 1];
+                        const currQ = this.currentQuestion;
+                        const isModuleChanged = nextQ && currQ && nextQ.moduleId !== currQ.moduleId;
+
                         this.questionFade = true;
+                        if (isModuleChanged) {
+                            this.tagFade = true;
+                        }
                         
                         setTimeout(() => {
                             this.currentIndex++;
                             this.$nextTick(() => {
-                                // Даем браузеру время отрисовать новый контент перед появлением
                                 setTimeout(() => {
                                     this.questionFade = false;
-                                    // Разблокируем ввод чуть позже, когда анимация закончится
+                                    this.tagFade = false;
                                     setTimeout(() => {
                                         this.isTransitioning = false;
                                     }, 200);
@@ -1019,12 +1027,22 @@
                     if (this.isTransitioning) return;
                     if (this.currentIndex > 0) {
                         this.isTransitioning = true;
+                        
+                        const prevQ = this.questions[this.currentIndex - 1];
+                        const currQ = this.currentQuestion;
+                        const isModuleChanged = prevQ && currQ && prevQ.moduleId !== currQ.moduleId;
+
                         this.questionFade = true;
+                        if (isModuleChanged) {
+                            this.tagFade = true;
+                        }
+
                         setTimeout(() => {
                             this.currentIndex--;
                             this.$nextTick(() => {
                                 setTimeout(() => {
                                     this.questionFade = false;
+                                    this.tagFade = false;
                                     setTimeout(() => {
                                         this.isTransitioning = false;
                                     }, 200);
