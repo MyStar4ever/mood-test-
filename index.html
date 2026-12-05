@@ -48,9 +48,9 @@
         [x-cloak] { display: none !important; }
 
         .app-container {
-            max-width: 480px;
             width: 100%;
-            margin: 0 auto;
+            max-width: 100%;
+            margin: 0;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
@@ -165,7 +165,7 @@
         .fab-button {
             position: fixed;
             bottom: 24px;
-            right: max(20px, calc(50% - 240px + 20px));
+            right: 20px;
             width: 56px;
             height: 56px;
             border-radius: 28px;
@@ -189,7 +189,7 @@
         .settings-fab {
             position: fixed;
             top: 20px;
-            right: max(20px, calc(50% - 240px + 20px));
+            right: 20px;
             width: 44px;
             height: 44px;
             border-radius: 14px;
@@ -215,7 +215,7 @@
         .fab-menu {
             position: fixed;
             bottom: 92px;
-            right: max(20px, calc(50% - 240px + 20px));
+            right: 20px;
             background: var(--bg-secondary);
             border: 1px solid var(--border-color);
             border-radius: 20px;
@@ -583,7 +583,7 @@
             
             <!-- Chart Card at Top -->
             <template x-if="history.length > 0">
-                <div class="results-card" style="padding: 20px; gap: 16px; background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%); border: 1px solid var(--border-color); box-shadow: 0 16px 32px rgba(0,0,0,0.5);">
+                <div style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
                     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
                         <div>
                             <h3 style="font-size: 16px; font-weight: 700; letter-spacing: -0.3px;">Динамика состояния</h3>
@@ -598,15 +598,16 @@
                         </div>
                     </div>
 
-                    <!-- Horizontally scrollable chart wrapper -->
-                    <div style="overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch; padding-bottom: 4px;" class="chart-scroll-container">
-                        <div :style="`position: relative; height: 260px; width: ${Math.max(100, filteredHistory.length * 65)}px; min-width: 100%;`">
-                            <canvas id="dynamicsChart"></canvas>
+                    <!-- Horizontally scrollable chart wrapper with fixed sticky Y-axis sidebar -->
+                    <div style="position: relative; width: 100%;">
+                        <!-- Pinned Y-Axis Sidebar -->
+                        <div id="stickyYAxis" style="position: absolute; left: -12px; top: 0; bottom: 24px; width: 34px; background: linear-gradient(to right, rgba(0,0,0,0.95) 50%, rgba(0,0,0,0.5) 85%, transparent 100%); z-index: 10; display: flex; flex-direction: column; justify-content: space-between; padding: 4px 6px 4px 0; font-size: 8.5px; color: rgba(255,255,255,0.6); text-align: right; pointer-events: none;"></div>
+
+                        <div style="overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch; padding-bottom: 4px;" class="chart-scroll-container">
+                            <div :style="`position: relative; height: 260px; width: ${Math.max(100, filteredHistory.length * 120)}px; min-width: 100%;`">
+                                <canvas id="dynamicsChart"></canvas>
+                            </div>
                         </div>
-                    </div>
-                    
-                    <div style="font-size: 11px; color: var(--text-tertiary); text-align: center; margin-top: -8px;">
-                        ← Скрол влево/вправо →
                     </div>
 
                     <!-- Custom Interactive Legend Below Chart -->
@@ -1247,7 +1248,7 @@
 
                 formatDate(isoStr) {
                     const d = new Date(isoStr);
-                    return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                    return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
                 },
 
                 saveSettings() {
@@ -1361,21 +1362,7 @@
                             },
                             plugins: {
                                 legend: { display: false },
-                                tooltip: {
-                                    backgroundColor: 'rgba(17, 17, 17, 0.9)',
-                                    titleColor: '#fff',
-                                    bodyColor: 'rgba(255, 255, 255, 0.8)',
-                                    borderColor: 'rgba(255, 255, 255, 0.1)',
-                                    borderWidth: 1,
-                                    padding: 12,
-                                    boxPadding: 6,
-                                    usePointStyle: true,
-                                    callbacks: {
-                                        label: function(context) {
-                                            return ` ${context.dataset.label}: ${context.parsed.y} баллов`;
-                                        }
-                                    }
-                                }
+                                tooltip: { enabled: false }
                             },
                             scales: {
                                 x: {
@@ -1383,13 +1370,24 @@
                                     ticks: { color: 'rgba(255,255,255,0.5)', font: { size: 10, family: 'system-ui' }, maxRotation: 45 }
                                 },
                                 y: {
-                                    grid: { color: 'rgba(255,255,255,0.03)', borderColor: 'rgba(255,255,255,0.08)' },
-                                    ticks: { color: 'rgba(255,255,255,0.5)', font: { size: 10, family: 'system-ui' } },
+                                    grid: { color: 'rgba(255,255,255,0.03)' },
+                                    ticks: { display: false },
+                                    border: { display: false },
                                     beginAtZero: true
                                 }
                             }
                         }
                     });
+
+                    setTimeout(() => {
+                        const yAxisEl = document.getElementById('stickyYAxis');
+                        if (yAxisEl && window.chartInstance) {
+                            const scale = window.chartInstance.scales.y;
+                            if (scale && scale.ticks) {
+                                yAxisEl.innerHTML = scale.ticks.map(t => `<span>${t.value}</span>`).reverse().join('');
+                            }
+                        }
+                    }, 50);
                 }
             }
         }
