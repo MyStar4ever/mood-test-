@@ -865,17 +865,34 @@
                 </h3>
                 <button @click="openQuickModal = false" class="icon-btn"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
             </div>
-            <div style="display: flex; flex-direction: column; gap: 14px; max-height: 62vh; overflow-y: auto; padding-right: 4px;">
+            <div style="display: flex; flex-direction: column; gap: 16px; max-height: 62vh; overflow-y: auto; padding: 4px 8px 4px 4px;">
                 <template x-for="emo in burnsEmotions" :key="emo.id">
-                    <div style="background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <div>
-                                <span style="font-weight: 600; font-size: 14px; display: block;" x-text="emo.title"></span>
-                                <span style="font-size: 11px; color: var(--text-secondary);" x-text="emo.subtitle"></span>
-                            </div>
-                            <span style="font-weight: 700; font-size: 13px; padding: 2px 8px; border-radius: 6px; flex-shrink: 0;" :style="`background: ${hexToRgba(emo.color, 0.2)}; color: #fff;`" x-text="`${quickScores[emo.id] || 0} / ${emo.max}`"></span>
+                    <div style="display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <!-- Words Group -->
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                            <template x-for="word in emo.items" :key="word">
+                                <button @click="toggleQuickItem(emo.id, word)"
+                                        :style="quickSelectedItems[emo.id]?.[word] 
+                                            ? `background: ${emo.color}; color: #000; border-color: ${emo.color};` 
+                                            : 'background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.4); border-color: transparent;'"
+                                        style="padding: 6px 12px; border-radius: 10px; border: 1px solid; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s ease;">
+                                    <span x-text="word"></span>
+                                </button>
+                            </template>
                         </div>
-                        <input type="range" min="0" :max="emo.max" x-model.number="quickScores[emo.id]" style="width: 100%; accent-color: var(--text-primary); cursor: pointer; height: 6px;">
+
+                        <!-- Slider (visible only if at least one word selected) -->
+                        <div x-show="isEmoActive(emo.id)" 
+                             x-transition:enter="transition ease-out duration-200"
+                             x-transition:enter-start="opacity-0 transform -translate-y-2"
+                             x-transition:enter-end="opacity-100 transform translate-y-0"
+                             style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 14px; display: flex; flex-direction: column; gap: 8px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: rgba(255,255,255,0.4); font-weight: 600;">Интенсивность</span>
+                                <span style="font-size: 14px; font-weight: 700; color: #fff;" x-text="`${quickScores[emo.id]}%`"></span>
+                            </div>
+                            <input type="range" min="0" max="100" class="ios-slider" x-model.number="quickScores[emo.id]" :style="`accent-color: ${emo.color}`">
+                        </div>
                     </div>
                 </template>
             </div>
@@ -891,17 +908,17 @@
     <!-- SCRIPT LOGIC -->
     <script>
         const BURNS_EMOTIONS = [
-            { id: 'sadness', title: 'Грусть / Подавленность', subtitle: 'грусть, упадок сил, печаль', color: '#007AFF', max: 20 },
-            { id: 'anxiety', title: 'Тревога / Страх', subtitle: 'тревога, паника, нервозность', color: '#FF9500', max: 20 },
-            { id: 'guilt', title: 'Вина / Стыд', subtitle: 'вина, угрызения совести, сожаление', color: '#AF52DE', max: 15 },
-            { id: 'inferiority', title: 'Неполноценность', subtitle: 'никчемность, ущербность, неполноценность', color: '#5856D6', max: 20 },
-            { id: 'loneliness', title: 'Одиночество', subtitle: 'никто не любит, брошенный, отвергнутый', color: '#5AC8FA', max: 20 },
-            { id: 'embarrassment', title: 'Смущение / Зацикленность', subtitle: 'чувствую себя глупо, унизительно', color: '#FF9500', max: 15 },
-            { id: 'hopelessness', title: 'Безнадежность / Отчаяние', subtitle: 'уныние, пессимизм, безвыходность', color: '#FF3B30', max: 20 },
-            { id: 'frustration', title: 'Досада / Беспомощность', subtitle: 'преграды, тупик, постоянные преграды', color: '#FF9500', max: 20 },
-            { id: 'anger', title: 'Злость / Гнев', subtitle: 'обида, бешенство, раздражение', color: '#FF3B30', max: 20 },
-            { id: 'happiness', title: 'Счастье / Радость', subtitle: 'кайф от жизни, удовольствие, спокойствие', color: '#34C759', max: 40 },
-            { id: 'physical', title: 'Физическое состояние', subtitle: 'энергия, сон, бодрость', color: '#5AC8FA', max: 32 }
+            { id: 'sadness', title: 'Грусть', items: ['грусть', 'подавленность', 'упадок настроения', 'печаль'], color: '#007AFF', mapTo: 'bms_depression' },
+            { id: 'anxiety', title: 'Тревога', items: ['тревога', 'беспокойство', 'паника', 'нервозность', 'страх'], color: '#FF9500', mapTo: 'bms_anxiety' },
+            { id: 'guilt', title: 'Вина', items: ['вина', 'угрызения совести', 'стыд', 'сожаление'], color: '#AF52DE', mapTo: 'bms_depression' },
+            { id: 'inferiority', title: 'Неполноценность', items: ['неполноценность', 'непригодность', 'ущербность', 'некомпетентность'], color: '#5856D6', mapTo: 'bms_depression' },
+            { id: 'loneliness', title: 'Одиночество', items: ['одиночество', 'никто не любит', 'никому не нужен', 'отвергнутость', 'брошенность'], color: '#5AC8FA', mapTo: 'tuo_relationships' },
+            { id: 'embarrassment', title: 'Смущение', items: ['смущение', 'чувствую себя глупо', 'унизительно', 'зацикленность на себе'], color: '#FF9500', mapTo: 'tuo_relationships' },
+            { id: 'hopelessness', title: 'Безнадежность', items: ['безнадежность', 'уныние', 'пессимизм', 'отчаяние'], color: '#FF3B30', mapTo: 'bms_suicide' },
+            { id: 'frustration', title: 'Досада', items: ['досада', 'ощущение безвыходности', 'преграды на пути'], color: '#FF9500', mapTo: 'bms_anger' },
+            { id: 'anger', title: 'Злость', items: ['злость', 'гнев', 'обида', 'раздражение', 'бешенство'], color: '#FF3B30', mapTo: 'bms_anger' },
+            { id: 'happiness', title: 'Счастье', items: ['счастье', 'радость', 'удовольствие', 'кайф'], color: '#34C759', mapTo: 'bms_happiness' },
+            { id: 'physical', title: 'Состояние', items: ['энергия', 'сон', 'бодрость', 'усталость'], color: '#5AC8FA', mapTo: 'bms_physical' }
         ];
 
         const MODULES = [
@@ -1006,6 +1023,22 @@
                 chartFilter: 'all',
                 openQuickModal: false,
                 quickScores: {},
+                quickSelectedItems: {}, // Track which words are selected in each group
+
+                toggleQuickItem(emoId, word) {
+                    if (!this.quickSelectedItems[emoId]) this.quickSelectedItems[emoId] = {};
+                    this.quickSelectedItems[emoId][word] = !this.quickSelectedItems[emoId][word];
+                    
+                    // If at least one word is selected, set default score to 50 if it was 0
+                    if (this.isEmoActive(emoId) && !this.quickScores[emoId]) {
+                        this.quickScores[emoId] = 50;
+                    }
+                },
+
+                isEmoActive(emoId) {
+                    if (!this.quickSelectedItems[emoId]) return false;
+                    return Object.values(this.quickSelectedItems[emoId]).some(v => v);
+                },
 
                 get filteredHistory() {
                     let list = [...this.history];
@@ -1257,31 +1290,46 @@
                 },
 
                 startQuickCheckin() {
-                    let initial = {};
+                    this.quickScores = {};
+                    this.quickSelectedItems = {};
                     BURNS_EMOTIONS.forEach(emo => {
-                        initial[emo.id] = 0;
+                        this.quickScores[emo.id] = 0;
+                        this.quickSelectedItems[emo.id] = {};
                     });
-                    this.quickScores = initial;
                     this.openQuickModal = true;
                     this.$nextTick(() => lucide.createIcons());
                 },
 
                 saveQuickCheckin() {
-                    let scores = {
-                        bms_depression: Math.round(((this.quickScores['sadness'] || 0) + (this.quickScores['inferiority'] || 0)) / 2),
-                        bms_anxiety: this.quickScores['anxiety'] || 0,
-                        bms_anger: Math.round(((this.quickScores['anger'] || 0) + (this.quickScores['frustration'] || 0)) / 2),
-                        bms_suicide: this.quickScores['hopelessness'] || 0,
-                        tuo_relationships: this.quickScores['loneliness'] || 0,
-                        bms_happiness: this.quickScores['happiness'] || 20,
-                        bms_physical: this.quickScores['physical'] || 16
-                    };
+                    let modAggregates = {};
+                    
+                    BURNS_EMOTIONS.forEach(emo => {
+                        if (this.isEmoActive(emo.id)) {
+                            const modId = emo.mapTo;
+                            if (!modAggregates[modId]) modAggregates[modId] = { sum: 0, count: 0 };
+                            modAggregates[modId].sum += this.quickScores[emo.id] || 0;
+                            modAggregates[modId].count++;
+                        }
+                    });
+
+                    let finalScores = {};
+                    MODULES.forEach(mod => {
+                        if (modAggregates[mod.id]) {
+                            const avgPercent = modAggregates[mod.id].sum / modAggregates[mod.id].count;
+                            finalScores[mod.id] = Math.round((avgPercent / 100) * this.getMaxScore(mod.id));
+                        } else {
+                            finalScores[mod.id] = 0;
+                        }
+                    });
 
                     const record = {
                         id: 'test_' + Date.now(),
                         date: new Date().toISOString(),
-                        scores: scores,
-                        emotions: { ...this.quickScores },
+                        scores: finalScores,
+                        quickData: {
+                            scores: { ...this.quickScores },
+                            selections: JSON.parse(JSON.stringify(this.quickSelectedItems))
+                        },
                         answers: {},
                         isQuick: true
                     };
