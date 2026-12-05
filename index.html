@@ -869,13 +869,16 @@
                 Укажите текущий уровень выраженности по каждой шкале ползунком:
             </p>
             <div style="display: flex; flex-direction: column; gap: 16px; max-height: 55vh; overflow-y: auto; padding-right: 4px;">
-                <template x-for="mod in modules" :key="mod.id">
+                <template x-for="emo in burnsEmotions" :key="emo.id">
                     <div style="background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <span style="font-weight: 600; font-size: 14px;" x-text="mod.quickTitle || mod.title"></span>
-                            <span style="font-weight: 700; font-size: 14px; padding: 2px 8px; border-radius: 6px;" :style="`background: ${hexToRgba(mod.color, 0.2)}; color: #fff;`" x-text="`${quickScores[mod.id] || 0} / ${getMaxScore(mod.id)}`"></span>
+                            <div>
+                                <span style="font-weight: 600; font-size: 14px; display: block;" x-text="emo.title"></span>
+                                <span style="font-size: 11px; color: var(--text-secondary);" x-text="emo.subtitle"></span>
+                            </div>
+                            <span style="font-weight: 700; font-size: 14px; padding: 2px 8px; border-radius: 6px; flex-shrink: 0;" :style="`background: ${hexToRgba(emo.color, 0.2)}; color: #fff;`" x-text="`${quickScores[emo.id] || 0} / ${emo.max}`"></span>
                         </div>
-                        <input type="range" min="0" :max="getMaxScore(mod.id)" x-model.number="quickScores[mod.id]" style="width: 100%; accent-color: var(--text-primary); cursor: pointer; height: 6px;">
+                        <input type="range" min="0" :max="emo.max" x-model.number="quickScores[emo.id]" style="width: 100%; accent-color: var(--text-primary); cursor: pointer; height: 6px;">
                     </div>
                 </template>
             </div>
@@ -890,6 +893,20 @@
 
     <!-- SCRIPT LOGIC -->
     <script>
+        const BURNS_EMOTIONS = [
+            { id: 'sadness', title: 'Грусть / Подавленность', subtitle: 'грусть, упадок сил, печаль', color: '#007AFF', max: 20 },
+            { id: 'anxiety', title: 'Тревога / Страх', subtitle: 'тревога, паника, нервозность', color: '#FF9500', max: 20 },
+            { id: 'guilt', title: 'Вина / Стыд', subtitle: 'вина, угрызения совести, сожаление', color: '#AF52DE', max: 15 },
+            { id: 'inferiority', title: 'Неполноценность', subtitle: 'никчемность, ущербность, неполноценность', color: '#5856D6', max: 20 },
+            { id: 'loneliness', title: 'Одиночество', subtitle: 'никто не любит, брошенный, отвергнутый', color: '#5AC8FA', max: 20 },
+            { id: 'embarrassment', title: 'Смущение / Зацикленность', subtitle: 'чувствую себя глупо, унизительно', color: '#FF9500', max: 15 },
+            { id: 'hopelessness', title: 'Безнадежность / Отчаяние', subtitle: 'уныние, пессимизм, безвыходность', color: '#FF3B30', max: 20 },
+            { id: 'frustration', title: 'Досада / Беспомощность', subtitle: 'преграды, тупик, постоянные преграды', color: '#FF9500', max: 20 },
+            { id: 'anger', title: 'Злость / Гнев', subtitle: 'обида, бешенство, раздражение', color: '#FF3B30', max: 20 },
+            { id: 'happiness', title: 'Счастье / Радость', subtitle: 'кайф от жизни, удовольствие, спокойствие', color: '#34C759', max: 40 },
+            { id: 'physical', title: 'Физическое состояние', subtitle: 'энергия, сон, бодрость', color: '#5AC8FA', max: 32 }
+        ];
+
         const MODULES = [
             { id: 'bms_depression', title: 'Депрессия', quickTitle: 'Настроение и апатия (грусть, упадок сил)', color: '#007AFF', questionCount: 9, timeEst: 5 },
             { id: 'bms_anxiety', title: 'Тревога', quickTitle: 'Тревога и внутреннее напряжение', color: '#FF9500', questionCount: 5, timeEst: 3 },
@@ -970,6 +987,7 @@
             return {
                 view: 'home',
                 modules: MODULES,
+                burnsEmotions: BURNS_EMOTIONS,
                 history: [],
                 questions: [],
                 currentIndex: 0,
@@ -1243,9 +1261,8 @@
 
                 startQuickCheckin() {
                     let initial = {};
-                    MODULES.forEach(mod => {
-                        const last = this.history.length > 0 ? (this.history[0].scores[mod.id] || 0) : 0;
-                        initial[mod.id] = last;
+                    BURNS_EMOTIONS.forEach(emo => {
+                        initial[emo.id] = 0;
                     });
                     this.quickScores = initial;
                     this.openQuickModal = true;
@@ -1253,10 +1270,21 @@
                 },
 
                 saveQuickCheckin() {
+                    let scores = {
+                        bms_depression: Math.round(((this.quickScores['sadness'] || 0) + (this.quickScores['inferiority'] || 0)) / 2),
+                        bms_anxiety: this.quickScores['anxiety'] || 0,
+                        bms_anger: Math.round(((this.quickScores['anger'] || 0) + (this.quickScores['frustration'] || 0)) / 2),
+                        bms_suicide: this.quickScores['hopelessness'] || 0,
+                        tuo_relationships: this.quickScores['loneliness'] || 0,
+                        bms_happiness: this.quickScores['happiness'] || 20,
+                        bms_physical: this.quickScores['physical'] || 16
+                    };
+
                     const record = {
                         id: 'test_' + Date.now(),
                         date: new Date().toISOString(),
-                        scores: { ...this.quickScores },
+                        scores: scores,
+                        emotions: { ...this.quickScores },
                         answers: {},
                         isQuick: true
                     };
