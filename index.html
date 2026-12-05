@@ -690,9 +690,19 @@
                  x-transition:leave-start="opacity-100 transform scale-100 translate-y-0"
                  x-transition:leave-end="opacity-0 transform scale-95 translate-y-4"
                  @click.away="openFabMenu = false">
-                <button @click="startTest(); openFabMenu = false;" class="fab-menu-item">
-                    <i data-lucide="play" style="width: 18px; height: 18px; color: var(--accent-green);"></i>
-                    <span>Пройти новый тест</span>
+                <button @click="startTest(); openFabMenu = false;" class="fab-menu-item" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i data-lucide="play" style="width: 18px; height: 18px; color: var(--accent-green);"></i>
+                        <span>Пройти новый тест</span>
+                    </div>
+                    <span style="font-size: 11px; color: var(--text-tertiary); font-weight: 500;">3 мин</span>
+                </button>
+                <button @click="startQuickCheckin(); openFabMenu = false;" class="fab-menu-item" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i data-lucide="sliders" style="width: 18px; height: 18px; color: var(--accent-blue);"></i>
+                        <span>Быстрый замер</span>
+                    </div>
+                    <span style="font-size: 11px; color: var(--text-tertiary); font-weight: 500;">&lt; 1 мин</span>
                 </button>
             </div>
 
@@ -845,18 +855,49 @@
         </div>
     </div>
 
+    <!-- QUICK CHECK-IN MODAL -->
+    <div class="modal-overlay" x-show="openQuickModal" :class="openQuickModal ? 'open' : ''" x-cloak>
+        <div class="modal-card" @click.away="openQuickModal = false" style="max-height: 90vh;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                <h3 style="font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                    <i data-lucide="sliders" style="width: 20px; height: 20px; color: var(--accent-blue);"></i>
+                    <span>Быстрый замер состояния</span>
+                </h3>
+                <button @click="openQuickModal = false" class="icon-btn"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
+            </div>
+            <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.4;">
+                Укажите текущий уровень выраженности по каждой шкале ползунком:
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 16px; max-height: 55vh; overflow-y: auto; padding-right: 4px;">
+                <template x-for="mod in modules" :key="mod.id">
+                    <div style="background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: 600; font-size: 14px;" x-text="mod.quickTitle || mod.title"></span>
+                            <span style="font-weight: 700; font-size: 14px; padding: 2px 8px; border-radius: 6px;" :style="`background: ${hexToRgba(mod.color, 0.2)}; color: #fff;`" x-text="`${quickScores[mod.id] || 0} / ${getMaxScore(mod.id)}`"></span>
+                        </div>
+                        <input type="range" min="0" :max="getMaxScore(mod.id)" x-model.number="quickScores[mod.id]" style="width: 100%; accent-color: var(--text-primary); cursor: pointer; height: 6px;">
+                    </div>
+                </template>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end; padding-top: 10px; border-top: 1px solid var(--border-color);">
+                <button @click="openQuickModal = false" class="btn-secondary" style="padding: 0 20px; height: 46px;">Отмена</button>
+                <button @click="saveQuickCheckin()" class="btn-primary" style="padding: 0 24px; height: 46px; font-size: 14px; flex: 1;">Сохранить замер</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Application Script Logic -->
 
     <!-- SCRIPT LOGIC -->
     <script>
         const MODULES = [
-            { id: 'bms_depression', title: 'Депрессия', color: '#007AFF', questionCount: 9, timeEst: 5 },
-            { id: 'bms_anxiety', title: 'Тревога', color: '#FF9500', questionCount: 5, timeEst: 3 },
-            { id: 'bms_anger', title: 'Гнев', color: '#FF3B30', questionCount: 5, timeEst: 3 },
-            { id: 'bms_suicide', title: 'Суицид', color: '#5856D6', questionCount: 3, timeEst: 1 },
-            { id: 'tuo_relationships', title: 'Отношения', color: '#AF52DE', questionCount: 9, timeEst: 5 },
-            { id: 'bms_happiness', title: 'Счастье', color: '#34C759', questionCount: 10, timeEst: 6 },
-            { id: 'bms_physical', title: 'Физическое состояние', color: '#5AC8FA', questionCount: 8, timeEst: 5 }
+            { id: 'bms_depression', title: 'Депрессия', quickTitle: 'Настроение и апатия (грусть, упадок сил)', color: '#007AFF', questionCount: 9, timeEst: 5 },
+            { id: 'bms_anxiety', title: 'Тревога', quickTitle: 'Тревога и внутреннее напряжение', color: '#FF9500', questionCount: 5, timeEst: 3 },
+            { id: 'bms_anger', title: 'Гнев', quickTitle: 'Раздражительность и злость', color: '#FF3B30', questionCount: 5, timeEst: 3 },
+            { id: 'bms_suicide', title: 'Суицид', quickTitle: 'Тяжелые мысли / желание исчезнуть', color: '#5856D6', questionCount: 3, timeEst: 1 },
+            { id: 'tuo_relationships', title: 'Отношения', quickTitle: 'Удовлетворенность отношениями', color: '#AF52DE', questionCount: 9, timeEst: 5 },
+            { id: 'bms_happiness', title: 'Счастье', quickTitle: 'Ощущение счастья и радости', color: '#34C759', questionCount: 10, timeEst: 6 },
+            { id: 'bms_physical', title: 'Физическое состояние', quickTitle: 'Энергия, сон и самочувствие', color: '#5AC8FA', questionCount: 8, timeEst: 5 }
         ];
 
         const ALL_QUESTIONS = {
@@ -948,6 +989,8 @@
                 hiddenDatasets: {},
                 expandedItems: {},
                 chartFilter: 'all',
+                openQuickModal: false,
+                quickScores: {},
 
                 get filteredHistory() {
                     let list = [...this.history];
@@ -1193,6 +1236,33 @@
 
                     this.history.unshift(record);
                     this.saveHistory();
+                    this.activeResult = record;
+                    this.justCompleted = true;
+                    this.view = 'results';
+                },
+
+                startQuickCheckin() {
+                    let initial = {};
+                    MODULES.forEach(mod => {
+                        const last = this.history.length > 0 ? (this.history[0].scores[mod.id] || 0) : 0;
+                        initial[mod.id] = last;
+                    });
+                    this.quickScores = initial;
+                    this.openQuickModal = true;
+                    this.$nextTick(() => lucide.createIcons());
+                },
+
+                saveQuickCheckin() {
+                    const record = {
+                        id: 'test_' + Date.now(),
+                        date: new Date().toISOString(),
+                        scores: { ...this.quickScores },
+                        answers: {},
+                        isQuick: true
+                    };
+                    this.history.unshift(record);
+                    this.saveHistory();
+                    this.openQuickModal = false;
                     this.activeResult = record;
                     this.justCompleted = true;
                     this.view = 'results';
