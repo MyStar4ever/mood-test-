@@ -970,6 +970,10 @@
                     if (saved) {
                         try { this.history = JSON.parse(saved); } catch (e) {}
                     }
+                    const savedHidden = localStorage.getItem('patient_hidden_datasets');
+                    if (savedHidden) {
+                        try { this.hiddenDatasets = JSON.parse(savedHidden); } catch (e) {}
+                    }
                     this.cloudSynced = !!this.ghToken;
                     if (this.cloudSynced && this.ghGistId) {
                         this.fetchFromGitHub();
@@ -1318,6 +1322,7 @@
 
                 toggleDataset(modId, index) {
                     this.hiddenDatasets[modId] = !this.hiddenDatasets[modId];
+                    localStorage.setItem('patient_hidden_datasets', JSON.stringify(this.hiddenDatasets));
                     if (window.chartInstance) {
                         window.chartInstance.setDatasetVisibility(index, !this.hiddenDatasets[modId]);
                         window.chartInstance.update();
