@@ -6,6 +6,8 @@
     <title>Психологические тесты & Шкалы (Пациент)</title>
     <!-- Alpine.js -->
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Alpine Collapse Plugin -->
+    <script defer src="https://unpkg.com/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Lucide Icons -->
@@ -885,7 +887,7 @@
 
                         <!-- Slider (visible only if at least one word selected) -->
                         <div x-show="isEmoActive(emo.id)" 
-                             x-transition.duration.300ms
+                             x-collapse
                              style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px; padding: 2px 2px;">
                             <div style="display: flex; justify-content: flex-end; align-items: center;">
                                 <span style="font-size: 13px; font-weight: 700; color: #fff;" x-text="`${quickScores[emo.id]}%`"></span>
