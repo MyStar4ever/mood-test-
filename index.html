@@ -857,25 +857,26 @@
 
     <!-- QUICK CHECK-IN MODAL -->
     <div class="modal-overlay" x-show="openQuickModal" :class="openQuickModal ? 'open' : ''" x-cloak>
-        <div class="modal-card" @click.away="openQuickModal = false" style="max-height: 90vh;">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+        <div class="modal-card" @click.away="openQuickModal = false" style="max-height: 90vh; position: relative; overflow: hidden; padding: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 20px 24px 12px 24px; border-bottom: 1px solid var(--border-color); background: var(--bg-secondary); z-index: 10;">
                 <h3 style="font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
                     <i data-lucide="sliders" style="width: 20px; height: 20px; color: var(--accent-blue);"></i>
                     <span>Быстрый замер состояния</span>
                 </h3>
                 <button @click="openQuickModal = false" class="icon-btn"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
             </div>
-            <div style="display: flex; flex-direction: column; gap: 16px; max-height: 62vh; overflow-y: auto; padding: 4px 8px 4px 4px;">
+            
+            <div style="display: flex; flex-direction: column; gap: 16px; max-height: 60vh; overflow-y: auto; padding: 16px 24px 90px 24px; mask-image: linear-gradient(to bottom, black 80%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%);">
                 <template x-for="emo in burnsEmotions" :key="emo.id">
-                    <div style="display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <div style="display: flex; flex-direction: column; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.05);">
                         <!-- Words Group -->
-                        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
                             <template x-for="word in emo.items" :key="word">
                                 <button @click="toggleQuickItem(emo.id, word)"
                                         :style="quickSelectedItems[emo.id]?.[word] 
-                                            ? `background: ${emo.color}; color: #000; border-color: ${emo.color};` 
-                                            : 'background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.4); border-color: transparent;'"
-                                        style="padding: 6px 12px; border-radius: 10px; border: 1px solid; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s ease;">
+                                            ? `background: ${emo.color}; color: #fff; font-weight: 600; box-shadow: 0 4px 16px ${emo.color}66; border: none;` 
+                                            : 'background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.7); border: none;'"
+                                        style="padding: 8px 16px; border-radius: 9999px; font-size: 13px; cursor: pointer; transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
                                     <span x-text="word"></span>
                                 </button>
                             </template>
@@ -886,19 +887,20 @@
                              x-transition:enter="transition ease-out duration-200"
                              x-transition:enter-start="opacity-0 transform -translate-y-2"
                              x-transition:enter-end="opacity-100 transform translate-y-0"
-                             style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 14px; display: flex; flex-direction: column; gap: 8px;">
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: rgba(255,255,255,0.4); font-weight: 600;">Интенсивность</span>
-                                <span style="font-size: 14px; font-weight: 700; color: #fff;" x-text="`${quickScores[emo.id]}%`"></span>
+                             style="display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding: 0 2px;">
+                            <div style="display: flex; justify-content: flex-end; align-items: center;">
+                                <span style="font-size: 13px; font-weight: 700; color: #fff;" x-text="`${quickScores[emo.id]}%`"></span>
                             </div>
-                            <input type="range" min="0" max="100" class="ios-slider" x-model.number="quickScores[emo.id]" :style="`accent-color: ${emo.color}`">
+                            <input type="range" min="0" max="100" class="ios-slider" x-model.number="quickScores[emo.id]" :style="`width: 100%; accent-color: ${emo.color}; cursor: pointer; height: 6px;`">
                         </div>
                     </div>
                 </template>
             </div>
-            <div style="display: flex; gap: 10px; justify-content: flex-end; padding-top: 8px; border-top: 1px solid var(--border-color);">
-                <button @click="openQuickModal = false" class="btn-secondary" style="padding: 0 16px; height: 40px; font-size: 14px;">Отмена</button>
-                <button @click="saveQuickCheckin()" class="btn-primary" style="padding: 0 20px; height: 40px; font-size: 14px; flex: 1;">Сохранить замер</button>
+
+            <!-- Footer buttons only, no solid background panel -->
+            <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 16px 24px 20px 24px; display: flex; gap: 10px; z-index: 20; background: transparent; pointer-events: none;">
+                <button @click="openQuickModal = false" class="btn-secondary" style="padding: 0 20px; height: 48px; font-size: 14px; border-radius: 16px; pointer-events: auto; background: var(--bg-card); border: 1px solid var(--border-color);">Отмена</button>
+                <button @click="saveQuickCheckin()" class="btn-primary" style="padding: 0 20px; height: 48px; font-size: 15px; flex: 1; border-radius: 16px; pointer-events: auto;">Сохранить замер</button>
             </div>
         </div>
     </div>
@@ -910,12 +912,12 @@
         const BURNS_EMOTIONS = [
             { id: 'sadness', title: 'Грусть', items: ['грусть', 'подавленность', 'упадок настроения', 'печаль'], color: '#007AFF', mapTo: 'bms_depression' },
             { id: 'anxiety', title: 'Тревога', items: ['тревога', 'беспокойство', 'паника', 'нервозность', 'страх'], color: '#FF9500', mapTo: 'bms_anxiety' },
-            { id: 'guilt', title: 'Вина', items: ['вина', 'угрызения совести', 'стыд', 'сожаление'], color: '#AF52DE', mapTo: 'bms_depression' },
-            { id: 'inferiority', title: 'Неполноценность', items: ['неполноценность', 'непригодность', 'ущербность', 'некомпетентность'], color: '#5856D6', mapTo: 'bms_depression' },
-            { id: 'loneliness', title: 'Одиночество', items: ['одиночество', 'никто не любит', 'никому не нужен', 'отвергнутость', 'брошенность'], color: '#5AC8FA', mapTo: 'tuo_relationships' },
-            { id: 'embarrassment', title: 'Смущение', items: ['смущение', 'чувствую себя глупо', 'унизительно', 'зацикленность на себе'], color: '#FF9500', mapTo: 'tuo_relationships' },
-            { id: 'hopelessness', title: 'Безнадежность', items: ['безнадежность', 'уныние', 'пессимизм', 'отчаяние'], color: '#FF3B30', mapTo: 'bms_suicide' },
-            { id: 'frustration', title: 'Досада', items: ['досада', 'ощущение безвыходности', 'преграды на пути'], color: '#FF9500', mapTo: 'bms_anger' },
+            { id: 'guilt', title: 'Вина', items: ['вина', 'угрызения совести', 'стыд', 'сожаление'], color: '#007AFF', mapTo: 'bms_depression' },
+            { id: 'inferiority', title: 'Неполноценность', items: ['неполноценность', 'непригодность', 'ущербность', 'некомпетентность'], color: '#007AFF', mapTo: 'bms_depression' },
+            { id: 'loneliness', title: 'Одиночество', items: ['одиночество', 'никто не любит', 'никому не нужен', 'отвергнутость', 'брошенность'], color: '#007AFF', mapTo: 'bms_depression' },
+            { id: 'embarrassment', title: 'Смущение', items: ['смущение', 'чувствую себя глупо', 'унизительно', 'зацикленность на себе'], color: '#007AFF', mapTo: 'bms_depression' },
+            { id: 'hopelessness', title: 'Безнадежность', items: ['безнадежность', 'уныние', 'пессимизм', 'отчаяние'], color: '#007AFF', mapTo: 'bms_depression' },
+            { id: 'frustration', title: 'Досада', items: ['досада', 'ощущение безвыходности', 'преграды на пути'], color: '#007AFF', mapTo: 'bms_depression' },
             { id: 'anger', title: 'Злость', items: ['злость', 'гнев', 'обида', 'раздражение', 'бешенство'], color: '#FF3B30', mapTo: 'bms_anger' },
             { id: 'happiness', title: 'Счастье', items: ['счастье', 'радость', 'удовольствие', 'кайф'], color: '#34C759', mapTo: 'bms_happiness' },
             { id: 'physical', title: 'Состояние', items: ['энергия', 'сон', 'бодрость', 'усталость'], color: '#5AC8FA', mapTo: 'bms_physical' }
