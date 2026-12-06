@@ -591,10 +591,10 @@
                         </div>
                         <!-- Period Filter Buttons -->
                         <div style="display: flex; gap: 4px; background: var(--bg-input); padding: 3px; border-radius: 12px; border: 1px solid var(--border-color);">
-                            <button @click="chartFilter = 'week'" :style="chartFilter === 'week' ? 'background: var(--text-primary); color: var(--bg-primary);' : 'background: transparent; color: var(--text-secondary);'" style="border: none; padding: 4px 10px; font-size: 11px; font-weight: 600; border-radius: 9px; cursor: pointer; transition: all 0.2s;">Неделя</button>
-                            <button @click="chartFilter = 'month'" :style="chartFilter === 'month' ? 'background: var(--text-primary); color: var(--bg-primary);' : 'background: transparent; color: var(--text-secondary);'" style="border: none; padding: 4px 10px; font-size: 11px; font-weight: 600; border-radius: 9px; cursor: pointer; transition: all 0.2s;">Месяц</button>
-                            <button @click="chartFilter = 'year'" :style="chartFilter === 'year' ? 'background: var(--text-primary); color: var(--bg-primary);' : 'background: transparent; color: var(--text-secondary);'" style="border: none; padding: 4px 10px; font-size: 11px; font-weight: 600; border-radius: 9px; cursor: pointer; transition: all 0.2s;">Год</button>
-                            <button @click="chartFilter = 'all'" :style="chartFilter === 'all' ? 'background: var(--text-primary); color: var(--bg-primary);' : 'background: transparent; color: var(--text-secondary);'" style="border: none; padding: 4px 10px; font-size: 11px; font-weight: 600; border-radius: 9px; cursor: pointer; transition: all 0.2s;">Все</button>
+                            <button @click="chartFilter = 'week'" :style="chartFilter === 'week' ? 'background: var(--text-primary); color: var(--bg-primary); border-radius: 9px;' : 'background: transparent; color: var(--text-secondary); border-radius: 9px;'" style="border: none; padding: 4px 10px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.2s;">Неделя</button>
+                            <button @click="chartFilter = 'month'" :style="chartFilter === 'month' ? 'background: var(--text-primary); color: var(--bg-primary); border-radius: 9px;' : 'background: transparent; color: var(--text-secondary); border-radius: 9px;'" style="border: none; padding: 4px 10px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.2s;">Месяц</button>
+                            <button @click="chartFilter = 'year'" :style="chartFilter === 'year' ? 'background: var(--text-primary); color: var(--bg-primary); border-radius: 9px;' : 'background: transparent; color: var(--text-secondary); border-radius: 9px;'" style="border: none; padding: 4px 10px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.2s;">Год</button>
+                            <button @click="chartFilter = 'all'" :style="chartFilter === 'all' ? 'background: var(--text-primary); color: var(--bg-primary); border-radius: 9px;' : 'background: transparent; color: var(--text-secondary); border-radius: 9px;'" style="border: none; padding: 4px 10px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.2s;">Все</button>
                         </div>
                     </div>
 
@@ -616,9 +616,9 @@
                             <button @click="toggleDataset(mod.id, index)"
                                     type="button"
                                     :style="hiddenDatasets[mod.id] 
-                                        ? 'background: rgba(255,255,255,0.02); border: 1.5px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.3);' 
-                                        : `background: ${hexToRgba(mod.color, 0.15)}; border: 1.5px solid ${mod.color}; color: #fff; box-shadow: 0 2px 8px ${hexToRgba(mod.color, 0.2)};`"
-                                    style="padding: 6px 12px; border-radius: 9999px; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; font-size: 12px; font-weight: 500; letter-spacing: -0.2px; cursor: pointer; transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: inline-flex; align-items: center;">
+                                        ? 'background: rgba(255,255,255,0.02); border: 1.5px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.3); border-radius: 9999px;' 
+                                        : `background: ${hexToRgba(mod.color, 0.15)}; border: 1.5px solid ${mod.color}; color: #fff; box-shadow: 0 2px 8px ${hexToRgba(mod.color, 0.2)}; border-radius: 9999px;`"
+                                    style="padding: 6px 12px; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; font-size: 12px; font-weight: 500; letter-spacing: -0.2px; cursor: pointer; transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: inline-flex; align-items: center;">
                                 <span x-text="mod.title"></span>
                             </button>
                         </template>
@@ -874,9 +874,9 @@
                             <template x-for="word in emo.items" :key="word">
                                 <button @click="toggleQuickItem(emo.id, word)"
                                         :style="quickSelectedItems[emo.id]?.[word] 
-                                            ? `background: ${emo.color}; color: #fff; font-weight: 600; box-shadow: 0 4px 16px ${emo.color}66; border: none;` 
-                                            : 'background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.7); border: none;'"
-                                        style="padding: 8px 16px; border-radius: 9999px; font-size: 13px; cursor: pointer; transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+                                            ? `background: ${emo.color}; color: #fff; font-weight: 600; box-shadow: 0 6px 22px ${emo.color}88; border: none; outline: none; transform: scale(1.02); border-radius: 9999px; padding: 8px 16px; font-size: 13.5px;` 
+                                            : 'background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.85); backdrop-filter: blur(10px); border: none; outline: none; border-radius: 9999px; padding: 8px 16px; font-size: 13.5px;'"
+                                        style="display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border: none; outline: none; -webkit-appearance: none; transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); font-family: -apple-system, BlinkMacSystemFont, \'SF Pro Text\', system-ui, sans-serif; letter-spacing: -0.2px;">
                                     <span x-text="word"></span>
                                 </button>
                             </template>
