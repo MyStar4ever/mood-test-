@@ -1041,6 +1041,7 @@
                 hiddenDatasets: {},
                 expandedItems: {},
                 chartFilter: 'all',
+                initialChartScrolled: false,
                 openQuickModal: false,
                 quickScores: {},
                 quickSelectedItems: {}, // Track which words are selected in each group
@@ -1527,10 +1528,13 @@
                             animation: { 
                                 duration: 300,
                                 onComplete: () => {
-                                    // Авто-скролл в конец при первой отрисовке
-                                    const container = document.querySelector('.chart-scroll-container');
-                                    if (container) {
-                                        container.scrollLeft = container.scrollWidth;
+                                    // Авто-скролл в конец только при самой первой загрузке
+                                    if (!this.initialChartScrolled) {
+                                        this.initialChartScrolled = true;
+                                        const container = document.querySelector('.chart-scroll-container');
+                                        if (container) {
+                                            container.scrollLeft = container.scrollWidth;
+                                        }
                                     }
                                 }
                             },
