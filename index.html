@@ -855,18 +855,19 @@
         </div>
     </div>
 
-    <!-- QUICK CHECK-IN MODAL -->
-    <div class="modal-overlay" x-show="openQuickModal" :class="openQuickModal ? 'open' : ''" x-cloak>
-        <div class="modal-card" @click.away="openQuickModal = false" style="max-height: 90vh; position: relative; overflow: hidden; padding: 0;">
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 20px 24px 12px 24px; border-bottom: 1px solid var(--border-color); background: var(--bg-secondary); z-index: 10;">
-                <h3 style="font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
-                    <i data-lucide="sliders" style="width: 20px; height: 20px; color: var(--accent-blue);"></i>
-                    <span>Быстрый замер состояния</span>
-                </h3>
-                <button @click="openQuickModal = false" class="icon-btn"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
+        <!-- QUICK CHECK-IN SCREEN -->
+        <div class="test-runner-screen" x-show="view === 'quick'" x-cloak>
+            <div class="test-runner-header">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i data-lucide="sliders" style="width: 22px; height: 22px; color: var(--accent-blue);"></i>
+                    <span style="font-size: 17px; font-weight: 700;">Быстрый замер состояния</span>
+                </div>
+                <button @click="view = 'home'" class="icon-btn-clean">
+                    <i data-lucide="x" style="width: 26px; height: 26px;"></i>
+                </button>
             </div>
-            
-            <div style="display: flex; flex-direction: column; gap: 16px; max-height: 60vh; overflow-y: auto; padding: 16px 24px 90px 24px; mask-image: linear-gradient(to bottom, black 80%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%);">
+
+            <div style="flex: 1; overflow-y: auto; padding: 20px 20px 100px 20px; max-width: 500px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 16px;">
                 <template x-for="emo in burnsEmotions" :key="emo.id">
                     <div style="display: flex; flex-direction: column; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.05);">
                         <!-- Words Group -->
@@ -876,7 +877,7 @@
                                         :style="quickSelectedItems[emo.id]?.[word] 
                                             ? `background: ${emo.color}; color: #fff; font-weight: 600; box-shadow: 0 6px 22px ${emo.color}88; border: none; outline: none; transform: scale(1.02); border-radius: 9999px; padding: 8px 16px; font-size: 13.5px;` 
                                             : 'background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.85); backdrop-filter: blur(10px); border: none; outline: none; border-radius: 9999px; padding: 8px 16px; font-size: 13.5px;'"
-                                        style="display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border: none; outline: none; -webkit-appearance: none; transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); font-family: -apple-system, BlinkMacSystemFont, \'SF Pro Text\', system-ui, sans-serif; letter-spacing: -0.2px;">
+                                        style="display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border: none; outline: none; -webkit-appearance: none; transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; letter-spacing: -0.2px;">
                                     <span x-text="word"></span>
                                 </button>
                             </template>
@@ -897,13 +898,12 @@
                 </template>
             </div>
 
-            <!-- Footer buttons only, no solid background panel -->
-            <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 16px 24px 20px 24px; display: flex; gap: 10px; z-index: 20; background: transparent; pointer-events: none;">
-                <button @click="openQuickModal = false" class="btn-secondary" style="padding: 0 20px; height: 48px; font-size: 14px; border-radius: 16px; pointer-events: auto; background: var(--bg-card); border: 1px solid var(--border-color);">Отмена</button>
+            <!-- Footer floating buttons -->
+            <div style="position: fixed; bottom: 0; left: 0; right: 0; padding: 16px 20px 24px 20px; display: flex; gap: 10px; z-index: 50; background: transparent; max-width: 500px; margin: 0 auto; pointer-events: none;">
+                <button @click="view = 'home'" class="btn-secondary" style="padding: 0 20px; height: 48px; font-size: 14px; border-radius: 16px; pointer-events: auto; background: var(--bg-card); border: 1px solid var(--border-color); width: 110px;">Отмена</button>
                 <button @click="saveQuickCheckin()" class="btn-primary" style="padding: 0 20px; height: 48px; font-size: 15px; flex: 1; border-radius: 16px; pointer-events: auto;">Сохранить замер</button>
             </div>
         </div>
-    </div>
 
     <!-- Application Script Logic -->
 
@@ -1071,6 +1071,10 @@
                     if (this.cloudSynced && this.ghGistId) {
                         this.fetchFromGitHub();
                     }
+                    this.$watch('openQuickModal', (val) => {
+                        document.body.style.overflow = val ? 'hidden' : '';
+                        if (val) this.$nextTick(() => lucide.createIcons());
+                    });
                     this.$watch('currentIndex', () => {
                         this.questionFade = true;
                         setTimeout(() => {
@@ -1298,7 +1302,7 @@
                         this.quickScores[emo.id] = 0;
                         this.quickSelectedItems[emo.id] = {};
                     });
-                    this.openQuickModal = true;
+                    this.view = 'quick';
                     this.$nextTick(() => lucide.createIcons());
                 },
 
@@ -1337,7 +1341,6 @@
                     };
                     this.history.unshift(record);
                     this.saveHistory();
-                    this.openQuickModal = false;
                     this.activeResult = record;
                     this.justCompleted = true;
                     this.view = 'results';
